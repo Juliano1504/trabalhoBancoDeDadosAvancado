@@ -1,0 +1,7 @@
+jacezarotto_db_user
+
+vWy8qpbtsFL5f12n
+
+
+PS C:\Users\jacez\Downloads\helpdesk_mongo> $env:MONGO_URI="mongodb+srv://jacezarotto_db_user:vWy8qpbtsFL5f12n@cluster0.5qfb1b2.mongodb.net/"
+PS C:\Users\jacez\Downloads\helpdesk_mongo> python -m streamlit run app.py

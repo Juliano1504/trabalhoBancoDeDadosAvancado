@@ -1,15 +1,23 @@
+
 """Conexão com o MongoDB e criação dos índices."""
 import os
 from pymongo import MongoClient
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+# Conexão com MongoDB Atlas
+MONGO_URI = os.getenv("MONGO_URI")
+
+if not MONGO_URI:
+    raise ValueError(
+        "MONGO_URI não configurada! "
+        "Configure a variável nos Secrets do GitHub Codespaces."
+    )
 
 STATUS = ["aberto", "em_atendimento", "fechado"]
 PRIORIDADES = ["baixa", "media", "alta"]
 CATEGORIAS = ["rede", "hardware", "software"]
 TECNICOS = ["Juliano", "Ana", "Carlos"]
 
-# Campos específicos de cada categoria (esquema flexível do MongoDB)
+# Campos específicos de cada categoria
 CAMPOS_CATEGORIA = {
     "rede": ["switch", "vlan"],
     "hardware": ["patrimonio", "equipamento"],
@@ -18,13 +26,30 @@ CAMPOS_CATEGORIA = {
 
 
 def get_collection():
-    client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
+    client = MongoClient(
+        MONGO_URI,
+        serverSelectionTimeoutMS=10000
+    )
+
+    # Verifica a conexão
+    client.admin.command("ping")
+
     col = client["helpdesk"]["chamados"]
-    # Índice de texto (busca em título e descrição)
-    col.create_index([("titulo", "text"), ("descricao", "text")],
-                     default_language="portuguese", name="idx_texto")
-    # Índice composto para os filtros mais comuns
-    col.create_index([("status", 1), ("prioridade", 1)], name="idx_status_prioridade")
+
+    # Índice de texto
+    col.create_index(
+        [("titulo", "text"), ("descricao", "text")],
+        default_language="portuguese",
+        name="idx_texto"
+    )
+
+    # Índices para filtros
+    col.create_index(
+        [("status", 1), ("prioridade", 1)],
+        name="idx_status_prioridade"
+    )
+
     col.create_index([("categoria", 1)], name="idx_categoria")
     col.create_index([("tecnico", 1)], name="idx_tecnico")
+
     return col

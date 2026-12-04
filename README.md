@@ -2,7 +2,6 @@
 
 ## Como rodar
 ```bash
-docker compose up -d          # sobe o MongoDB
 pip install -r requirements.txt
 python seed.py                # cria 60 chamados de exemplo
 streamlit run app.py          # abre em http://localhost:8501

@@ -1,5 +1,5 @@
 
-"""Conexão com o MongoDB e criação dos índices."""
+"""Conexão com o MongoDB e criação dos índices"""
 import os
 from pymongo import MongoClient
 
